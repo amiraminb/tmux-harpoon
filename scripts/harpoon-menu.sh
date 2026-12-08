@@ -61,7 +61,7 @@ render() {
     done
 
     buf+="\033[2m  ─────────────────────────────\033[0m\n"
-    buf+="\033[2m  j/k:move  dd:cut  p/P:paste below/above  enter:jump  q:quit\033[0m\n"
+    buf+="\033[2m  1-9:jump  j/k:move  dd:cut  p/P:paste below/above  enter:jump  q:quit\033[0m\n"
     printf '%b' "$buf"
 }
 
@@ -103,6 +103,16 @@ while true; do
                 break
                 ;;
         esac
+    fi
+
+    if [[ "$key" == [1-9] ]]; then
+        last_key=""
+        if [ "$key" -le ${#entries[@]} ]; then
+            cursor=$((key - 1))
+            jump_to_entry
+            break
+        fi
+        continue
     fi
 
     case "$key" in

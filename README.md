@@ -48,7 +48,7 @@ tmux source-file ~/.config/tmux/tmux.conf
 | `prefix` `h` `m` | Open harpoon menu |
 | `prefix` `1-9` | Jump to harpoon slot 1-9 |
 
-Menu keys: `j`/`k` or arrows to move, `Enter` to jump, `dd` to cut, `p` to paste
+Menu keys: `1`-`9` to jump to that slot, `j`/`k` or arrows to move, `Enter` to jump, `dd` to cut, `p` to paste
 below, `P` to paste above, `q` or `Esc` to close. Every change is saved
 immediately.
 
