@@ -11,29 +11,11 @@ if [ -z "$SLOT" ]; then
     exit 1
 fi
 
-entry=$(sed -n "${SLOT}p" "$DATA_FILE")
+window_id=$(sed -n "${SLOT}p" "$DATA_FILE" | cut -d: -f2)
 
-if [ -z "$entry" ]; then
+if [ -z "$window_id" ]; then
     tmux display-message "harpoon: slot ${SLOT} is empty"
     exit 0
 fi
 
-target_session=$(echo "$entry" | cut -d: -f1)
-target_window_id=$(echo "$entry" | cut -d: -f2)
-
-if ! tmux has-session -t "$target_session" 2>/dev/null; then
-    tmux display-message "harpoon: session '${target_session}' no longer exists"
-    exit 0
-fi
-
-if ! tmux select-window -t "$target_window_id" 2>/dev/null; then
-    tmux display-message "harpoon: window no longer exists"
-    exit 0
-fi
-
-current_session=$(tmux display-message -p '#{session_name}')
-if [ "$current_session" != "$target_session" ]; then
-    tmux switch-client -t "$target_session"
-fi
-
-tmux refresh-client -S
+harpoon_jump_to_window "$window_id" || exit 0

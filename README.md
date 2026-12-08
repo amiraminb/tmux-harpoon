@@ -87,7 +87,9 @@ bind -T root MouseDown1Status if-shell -F '#{m/r:^h[1-9]$,#{mouse_status_range}}
 
 - **Live list:** `/tmp/tmux-harpoon-<tmux server pid>`, one `session:window_id`
   per line. Window ids do not change when windows are renumbered, so bookmarks
-  stay correct with `renumber-windows on`.
+  stay correct with `renumber-windows on`. Only the window id is used: the
+  session is looked up at jump time, so bookmarks survive a session rename or a
+  `move-window` to another session.
 - **Snapshot:** on tmux-resurrect's `post-save-all` hook, `harpoon-save.sh`
   writes `session:window_index` lines to
   `${XDG_STATE_HOME:-~/.local/state}/tmux-harpoon/snapshot`. On `post-restore-all`,

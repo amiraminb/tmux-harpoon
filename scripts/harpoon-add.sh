@@ -11,7 +11,7 @@ window_name=$(tmux display-message -p '#{window_name}')
 
 entry="${session}:${window_id}"
 
-if grep -qx "$entry" "$DATA_FILE" 2>/dev/null; then
+if cut -d: -f2 "$DATA_FILE" | grep -qxF "$window_id"; then
     tmux display-message "harpoon: already added"
     exit 0
 fi

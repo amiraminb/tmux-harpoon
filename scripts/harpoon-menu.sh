@@ -47,14 +47,10 @@ render() {
 
     for i in "${!entries[@]}"; do
         local entry="${entries[$i]}"
-        local session window_id window_name
-        session=$(echo "$entry" | cut -d: -f1)
-        window_id=$(echo "$entry" | cut -d: -f2)
-
-        window_name=$(tmux display-message -t "$window_id" -p '#{window_name}' 2>/dev/null)
-        [ -z "$window_name" ] && window_name="[stale]"
-
-        local display="${session} (${window_name})"
+        local window_id display
+        window_id=$(cut -d: -f2 <<<"$entry")
+        display=$(tmux display-message -t "$window_id" -p '#{session_name} (#{window_name})' 2>/dev/null)
+        [ -z "$display" ] && display="[stale]"
         local slot=$((i + 1))
 
         if [ "$i" -eq "$cursor" ]; then
@@ -70,24 +66,8 @@ render() {
 }
 
 jump_to_entry() {
-    local entry="${entries[$cursor]}"
-    local target_session target_window target
-    target_session=$(echo "$entry" | cut -d: -f1)
-    target_window_id=$(echo "$entry" | cut -d: -f2)
-
     save_entries
-
-    if ! tmux has-session -t "$target_session" 2>/dev/null; then
-        tmux display-message "harpoon: session '${target_session}' no longer exists"
-        return
-    fi
-
-    current_session=$(tmux display-message -p '#{session_name}')
-    if [ "$current_session" != "$target_session" ]; then
-        tmux switch-client -t "$target_session"
-    fi
-    tmux select-window -t "$target_window_id" 2>/dev/null || \
-        tmux display-message "harpoon: window no longer exists"
+    harpoon_jump_to_window "$(cut -d: -f2 <<<"${entries[$cursor]}")"
 }
 
 clamp_cursor() {

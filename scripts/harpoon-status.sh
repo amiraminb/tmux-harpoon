@@ -21,14 +21,9 @@ items=""
 slot=1
 while IFS= read -r line; do
     [ -z "$line" ] && continue
-    session=$(echo "$line" | cut -d: -f1)
-    window_id=$(echo "$line" | cut -d: -f2)
-    name=$(tmux display-message -t "$window_id" -p '#{window_name}' 2>/dev/null)
-    if [ -z "$name" ]; then
-        name="[stale]"
-    fi
-
-    label="${slot}:[${session}]${name}"
+    window_id=$(cut -d: -f2 <<<"$line")
+    name=$(tmux display-message -t "$window_id" -p '[#{session_name}]#{window_name}' 2>/dev/null)
+    label="${slot}:${name:-[stale]}"
     if [ "$window_id" = "$current_window_id" ]; then
         items="${items}#[range=user|h${slot}]#[fg=${active_color}]${label}#[fg=default]#[norange] "
     else
